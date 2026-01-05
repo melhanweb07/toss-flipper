@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cricket Match Toss Flipper</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #1a2980, #26d0ce);
+            min-height: 100vh;
+            color: #333;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+
+        /* Header Styles */
+        header {
+            background: linear-gradient(to right, #2c3e50, #4a6491);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+            animation: float 20s linear infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            100% { transform: translate(-10px, -10px) rotate(360deg); }
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 i {
+            color: #FFD700;
+            margin: 0 10px;
+        }
+
+        .tagline {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        /* Header 'Show instructions' button */
+        .show-instructions-btn {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.18);
+            color: #fff;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 12px;
+        }
+
+        /* Game Area Styles */
+        .game-area {
+            padding: 30px;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .stat {
+            text-align: center;
+            flex: 1;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1a2980;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Coin Selection */
+        .selection-section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        h2 i {
+            color: #1a2980;
+        }
+
+        .selection-options {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .selection-btn {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(145deg, #e6e6e6, #ffffff);
+            box-shadow: 5px 5px 15px #d9d9d9, -5px -5px 15px #ffffff;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #2c3e50;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .selection-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 10px 10px 20px #d9d9d9, -10px -10px 20px #ffffff;
+        }
+
+        .selection-btn.active {
+            background: linear-gradient(145deg, #1a2980, #26d0ce);
+            color: white;
+            box-shadow: 0 10px 20px rgba(26, 41, 128, 0.3);
+        }
+
+        .selection-btn i {
+            font-size: 2.5rem;
+        }
+
+        /* Computer Selection */
+        .computer-selection {
+            text-align: center;
+            font-size: 1.2rem;
+            margin: 15px 0;
+            min-height: 30px;
+        }
+
+        .computer-choice {
+            font-weight: 700;
+            color: #1a2980;
+        }
+
+        /* Toss Button */
+        .toss-btn-container {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        #tossBtn {
+            background: linear-gradient(to right, #FF512F, #F09819);
+            color: white;
+            border: none;
+            padding: 18px 50px;
+            font-size: 1.4rem;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 20px rgba(255, 81, 47, 0.3);
+            display: inline-flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        #tossBtn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 25px rgba(255, 81, 47, 0.4);
+        }
+
+        #tossBtn:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Coin Display */
+        .coin-display {
+            text-align: center;
+            margin: 40px 0;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .coin-container {
+            width: 180px;
+            height: 180px;
+            position: relative;
+            perspective: 1000px;
+            margin: 0 auto 30px;
+        }
+
+        .coin {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            transform-style: preserve-3d;
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border-radius: 50%;
+        }
+
+        .coin-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: 700;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .heads {
+            background: linear-gradient(145deg, #FFD700, #FFA500);
+            color: #8B4513;
+            transform: rotateY(0deg);
+        }
+
+        .tails {
+            background: linear-gradient(145deg, #C0C0C0, #808080);
+            color: #333;
+            transform: rotateY(180deg);
+        }
+
+        .coin-face i {
+            font-size: 3.5rem;
+            margin-bottom: 10px;
+        }
+
+        .result-text {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-top: 20px;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .win {
+            color: #27ae60;
+            animation: pulse 1.5s infinite;
+        }
+
+        .lose {
+            color: #e74c3c;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        /* Batting Choice */
+        .batting-choice {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 30px;
+            text-align: center;
+            display: none;
+        }
+
+        .choice-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .choice-btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .bat-btn {
+            background: linear-gradient(to right, #27ae60, #2ecc71);
+            color: white;
+        }
+
+        .bowl-btn {
+            background: linear-gradient(to right, #3498db, #2980b9);
+            color: white;
+        }
+
+        .choice-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Match History */
+        .history-section {
+            margin-top: 40px;
+            padding: 25px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .history-list {
+            max-height: 200px;
+            overflow-y: auto;
+            margin-top: 15px;
+            padding-right: 10px;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 5px solid #1a2980;
+        }
+
+        .history-item.win {
+            border-left-color: #27ae60;
+        }
+
+        .history-item.lose {
+            border-left-color: #e74c3c;
+        }
+
+        /* Instructions */
+        .instructions {
+            background: #e3f2fd;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 30px;
+        }
+
+        .instructions h3 {
+            color: #1a2980;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .instructions ol {
+            padding-left: 20px;
+        }
+
+        .instructions li {
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+
+        /* How-to modal (first time visitors) */
+        .howto-modal {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0,0,0,0.5);
+            z-index: 9999;
+            visibility: hidden;
+            opacity: 0;
+            transition: opacity 0.25s ease, visibility 0.25s;
+        }
+        .howto-modal.show {
+            visibility: visible;
+            opacity: 1;
+        }
+        .howto-modal .howto-content {
+            background: #fff;
+            border-radius: 12px;
+            padding: 24px;
+            max-width: 640px;
+            width: 90%;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            position: relative;
+        }
+        .howto-modal .howto-content h3 {
+            margin-bottom: 10px;
+            color: #1a2980;
+        }
+        .howto-modal .howto-content ol {
+            margin-left: 20px;
+            color: #333;
+        }
+        .howto-modal .howto-footer {
+            text-align: right;
+            margin-top: 12px;
+        }
+        .howto-modal .btn {
+            background: #1a2980;
+            color: #fff;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .howto-modal .close-btn {
+            background: transparent;
+            border: none;
+            font-size: 1.4rem;
+            position: absolute;
+            top: 8px;
+            right: 12px;
+            cursor: pointer;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 0.9rem;
+            border-top: 1px solid #eee;
+            margin-top: 30px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+
+            h1 {
+                font-size: 2.2rem;
+            }
+
+            .selection-options {
+                flex-direction: column;
+                align-items: center;
+                gap: 20px;
+            }
+
+            .selection-btn {
+                width: 130px;
+                height: 130px;
+            }
+
+            .choice-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .choice-btn {
+                width: 100%;
+                max-width: 250px;
+                justify-content: center;
+            }
+
+            .stats-bar {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .coin-container {
+                width: 150px;
+                height: 150px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .game-area {
+                padding: 20px;
+            }
+
+            .selection-btn {
+                width: 110px;
+                height: 110px;
+                font-size: 1.5rem;
+            }
+
+            .selection-btn i {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="header-content">
+                <h1><i class="fas fa-cricket"></i> Cricket Toss Flipper <i class="fas fa-coins"></i></h1>
+                <p class="tagline">Win the toss and choose to bat or bowl first!</p>
+                <button class="btn show-instructions-btn" id="showHowToBtn" type="button">Show instructions</button>
+            </div>
+        </header>
+
+        <!-- Main Game Area -->
+        <div class="game-area">
+            <!-- Stats Bar -->
+            <div class="stats-bar">
+                <div class="stat">
+                    <div class="stat-value" id="playerWins">0</div>
+                    <div class="stat-label">Your Wins</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="totalMatches">0</div>
+                    <div class="stat-label">Total Matches</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="computerWins">0</div>
+                    <div class="stat-label">Computer Wins</div>
+                </div>
+            </div>
+
+            <!-- Player Selection -->
+            <div class="selection-section">
+                <h2><i class="fas fa-hand-pointer"></i> Choose Your Side</h2>
+                <p>Select Heads or Tails for the coin toss</p>
+                
+                <div class="selection-options">
+                    <button class="selection-btn" id="headsBtn" onclick="selectSide('Heads')">
+                        <i class="fas fa-crown"></i>
+                        <span>Heads</span>
+                    </button>
+                    
+                    <button class="selection-btn" id="tailsBtn" onclick="selectSide('Tails')">
+                        <i class="fas fa-feather-alt"></i>
+                        <span>Tails</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Computer Selection removed per user preference -->
+
+            <!-- Toss Button -->
+            <div class="toss-btn-container">
+                <button id="tossBtn" onclick="flipCoin()" disabled>
+                    <i class="fas fa-sync-alt"></i> Flip the Coin
+                </button>
+            </div>
+
+            <!-- Coin Display -->
+            <div class="coin-display">
+                <div class="coin-container">
+                    <div class="coin" id="coin">
+                        <div class="coin-face heads">
+                            <i class="fas fa-crown"></i>
+                            <span>HEADS</span>
+                        </div>
+                        <div class="coin-face tails">
+                            <i class="fas fa-feather-alt"></i>
+                            <span>TAILS</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="result-text" id="resultText">
+                    Select your side and flip the coin!
+                </div>
+            </div>
+
+            <!-- Batting/Bowling Choice (Shown after winning toss) -->
+            <div class="batting-choice" id="battingChoice">
+                <h2><i class="fas fa-baseball-ball"></i> You Won the Toss!</h2>
+                <p>Do you want to bat or bowl first?</p>
+                
+                <div class="choice-buttons">
+                    <button class="choice-btn bat-btn" onclick="chooseBatting('Bat')">
+                        <i class="fas fa-running"></i> Bat First
+                    </button>
+                    
+                    <button class="choice-btn bowl-btn" onclick="chooseBatting('Bowl')">
+                        <i class="fas fa-baseball-ball"></i> Bowl First
+                    </button>
+                </div>
+            </div>
+
+            <!-- Match History -->
+            <div class="history-section">
+                <h2><i class="fas fa-history"></i> Match History</h2>
+                <div class="history-list" id="historyList">
+                    <p class="no-history">No matches played yet. Flip the coin to start!</p>
+                </div>
+            </div>
+
+            <!-- Instructions moved to modal and removed from bottom of page per user request -->
+
+            <!-- How-to modal shown on first visit -->
+            <div class="howto-modal" id="howtoModal" role="dialog" aria-modal="true" aria-labelledby="howtoTitle">
+                <div class="howto-content">
+                    <button class="close-btn" id="howtoClose" aria-label="Close">&times;</button>
+                    <h3 id="howtoTitle"><i class="fas fa-info-circle"></i> How to Play</h3>
+                    <ol>
+                        <li>Choose <strong>Heads</strong> or <strong>Tails</strong> for the coin toss</li>
+                        <li>Click <strong>Flip the Coin</strong> to toss the virtual coin</li>
+                        <li>If your choice matches the coin result, <strong>you win the toss</strong>!</li>
+                        <li>As the toss winner, you can choose to <strong>bat or bowl first</strong></li>
+                        <li>Track your wins in the match history below</li>
+                    </ol>
+                    <div class="howto-footer">
+                        <button class="btn" id="howtoGotIt">Got it</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            <p>Cricket Toss Flipper &copy; 2026 | Made with <i class="fas fa-heart" style="color:#e82087;"></i> for cricket lovers</p>
+        </footer>
+    </div>
+
+    <script>
+        // Game state variables
+        let playerChoice = null;
+        let computerChoice = null;
+        let coinResult = null;
+        let playerWins = 0;
+        let computerWins = 0;
+        let totalMatches = 0;
+        let matchHistory = [];
+        let isCoinFlipping = false;
+
+        // DOM Elements
+        const headsBtn = document.getElementById('headsBtn');
+        const tailsBtn = document.getElementById('tailsBtn');
+        const tossBtn = document.getElementById('tossBtn');
+        const coin = document.getElementById('coin');
+        const resultText = document.getElementById('resultText');
+        const battingChoiceEl = document.getElementById('battingChoice');
+        const playerWinsEl = document.getElementById('playerWins');
+        const computerWinsEl = document.getElementById('computerWins');
+        const totalMatchesEl = document.getElementById('totalMatches');
+        const historyList = document.getElementById('historyList');
+
+        // Select Heads or Tails
+        function selectSide(side) {
+            playerChoice = side;
+            
+            // Update button styles
+            headsBtn.classList.remove('active');
+            tailsBtn.classList.remove('active');
+            
+            if (side === 'Heads') {
+                headsBtn.classList.add('active');
+            } else {
+                tailsBtn.classList.add('active');
+            }
+            
+            // Generate computer's choice (not displayed to user)
+            computerChoice = Math.random() < 0.5 ? 'Heads' : 'Tails';
+            
+            // Enable the toss button
+            tossBtn.disabled = false;
+            tossBtn.innerHTML = '<i class="fas fa-sync-alt"></i> Flip the Coin';
+            
+            // Reset result text
+            resultText.textContent = `You chose ${playerChoice}. Ready to toss!`;
+            resultText.className = 'result-text';
+        }
+
+        // Flip the coin
+        function flipCoin() {
+            if (isCoinFlipping || !playerChoice) return;
+            
+            isCoinFlipping = true;
+            tossBtn.disabled = true;
+            tossBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Flipping...';
+            
+            // Random coin result
+            coinResult = Math.random() < 0.5 ? 'Heads' : 'Tails';
+            
+            // Reset coin position
+            coin.style.transform = 'rotateY(0deg)';
+            
+            // Calculate number of rotations (between 5 and 10 full rotations)
+            const rotations = 5 + Math.floor(Math.random() * 6);
+            const finalRotation = rotations * 360 + (coinResult === 'Heads' ? 0 : 180);
+            
+            // Animate coin flip
+            coin.style.transition = 'transform 2s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
+            coin.style.transform = `rotateY(${finalRotation}deg)`;
+            
+            // Show result after animation completes
+            setTimeout(() => {
+                showResult();
+                isCoinFlipping = false;
+            }, 2000);
+        }
+
+        // Show toss result
+        function showResult() {
+            totalMatches++;
+            
+            // Determine winner
+            let isPlayerWinner = playerChoice === coinResult;
+            let isComputerWinner = computerChoice === coinResult;
+            
+            // Update scores
+            if (isPlayerWinner) {
+                playerWins++;
+                resultText.textContent = "🎉 You Won the Toss! 🎉";
+                resultText.className = 'result-text win';
+                
+                // Show batting choice options
+                setTimeout(() => {
+                    battingChoiceEl.style.display = 'block';
+                    battingChoiceEl.scrollIntoView({ behavior: 'smooth' });
+                }, 1000);
+            } else if (isComputerWinner) {
+                computerWins++;
+                resultText.textContent = "😔 Computer Won the Toss!";
+                resultText.className = 'result-text lose';
+                
+                // Show generic completion message instead of computer's batting choice
+                setTimeout(() => {
+                    resultText.textContent = "Coin toss complete.";
+                    resultText.className = 'result-text lose';
+                }, 1500);
+            } else {
+                resultText.textContent = "🤔 No one won the toss! Try again.";
+                resultText.className = 'result-text';
+            }
+            
+            // Update stats display
+            updateStats();
+            
+            // Add to match history
+            addToHistory(isPlayerWinner, isComputerWinner);
+            
+            // Reset toss button
+            tossBtn.innerHTML = '<i class="fas fa-sync-alt"></i> Flip Again';
+            tossBtn.disabled = false;
+        }
+
+        // Choose batting or bowling after winning toss
+        function chooseBatting(choice) {
+            const action = choice === 'Bat' ? 'bat' : 'bowl';
+            resultText.innerHTML = `Great! You chose to <strong>${action} first</strong>. Good luck!`;
+            
+            // Hide batting choice section
+            battingChoiceEl.style.display = 'none';
+            
+            // Add to history with batting choice
+            if (matchHistory.length > 0) {
+                const lastMatch = matchHistory[matchHistory.length - 1];
+                if (lastMatch.playerWon) {
+                    lastMatch.battingChoice = choice;
+                    updateHistoryDisplay();
+                }
+            }
+        }
+
+        // Update stats display
+        function updateStats() {
+            playerWinsEl.textContent = playerWins;
+            computerWinsEl.textContent = computerWins;
+            totalMatchesEl.textContent = totalMatches;
+        }
+
+        // Add match to history
+        function addToHistory(playerWon, computerWon) {
+            const match = {
+                id: Date.now(),
+                playerChoice: playerChoice,
+                computerChoice: computerChoice,
+                coinResult: coinResult,
+                playerWon: playerWon,
+                computerWon: computerWon,
+                timestamp: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})
+            };
+            
+            matchHistory.unshift(match); // Add to beginning of array
+            updateHistoryDisplay();
+        }
+
+        // Update history display
+        function updateHistoryDisplay() {
+            if (matchHistory.length === 0) {
+                historyList.innerHTML = '<p class="no-history">No matches played yet. Flip the coin to start!</p>';
+                return;
+            }
+            
+            let historyHTML = '';
+            
+            matchHistory.forEach(match => {
+                const resultClass = match.playerWon ? 'win' : (match.computerWon ? 'lose' : '');
+                const resultIcon = match.playerWon ? '🏆' : (match.computerWon ? '🤖' : '➖');
+                const resultText = match.playerWon ? 'You won' : (match.computerWon ? 'Computer won' : 'Draw');
+                
+                let battingInfo = '';
+                if (match.battingChoice) {
+                    battingInfo = ` | Chose to ${match.battingChoice.toLowerCase()} first`;
+                }
+                
+                historyHTML += `
+                    <div class="history-item ${resultClass}">
+                        <div>
+                            <strong>${match.timestamp}</strong> - ${resultIcon} ${resultText}
+                            <div style="font-size: 0.85rem; color: #666; margin-top: 5px;">
+                                You: ${match.playerChoice} | Result: ${match.coinResult}
+                                ${battingInfo}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            historyList.innerHTML = historyHTML;
+        }
+
+        // Initialize the game
+        function initGame() {
+            updateStats();
+            updateHistoryDisplay();
+            
+            // Add some sample history for demo (remove in production)
+            if (matchHistory.length === 0) {
+                // Add a sample match for demo purposes
+                matchHistory = [{
+                    id: 1,
+                    playerChoice: 'Heads',
+                    computerChoice: 'Tails',
+                    coinResult: 'Heads',
+                    playerWon: true,
+                    computerWon: false,
+                    battingChoice: 'Bat',
+                    timestamp: '10:30 AM'
+                }];
+                playerWins = 1;
+                totalMatches = 1;
+                updateStats();
+                updateHistoryDisplay();
+            }
+        }
+
+        // Show How-to modal for first-time visitors
+        function showHowToIfFirstVisit() {
+            const modal = document.getElementById('howtoModal');
+            const gotIt = document.getElementById('howtoGotIt');
+            const closeBtn = document.getElementById('howtoClose');
+            if (!modal) return;
+
+            if (gotIt) {
+                gotIt.addEventListener('click', () => {
+                    try { localStorage.setItem('seenHowToPlay', 'true'); } catch (e) {}
+                    modal.classList.remove('show');
+                });
+            }
+            if (closeBtn) {
+                closeBtn.addEventListener('click', () => {
+                    try { localStorage.setItem('seenHowToPlay', 'true'); } catch (e) {}
+                    modal.classList.remove('show');
+                });
+            }
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    try { localStorage.setItem('seenHowToPlay', 'true'); } catch (e) {}
+                    modal.classList.remove('show');
+                }
+            });
+
+            // Hook up the header 'Show instructions' button to open the modal on demand
+            const showBtn = document.getElementById('showHowToBtn');
+            if (showBtn) {
+                showBtn.addEventListener('click', () => {
+                    modal.classList.add('show');
+                });
+            }
+
+            try {
+                const seen = localStorage.getItem('seenHowToPlay');
+                if (!seen) {
+                    modal.classList.add('show');
+                }
+            } catch (e) {
+                // ignore storage errors
+            }
+        }
+
+        // Initialize when page loads
+        window.onload = function() { showHowToIfFirstVisit(); initGame(); };
+    </script>
+</body>
+</html>
